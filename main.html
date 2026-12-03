@@ -1,177 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Siva Music</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#101018;color:white;
- font-family:Arial,sans-serif;padding-bottom:110px
-}
-header{
- padding:20px;background:#191925;
- display:flex;justify-content:space-between;
- align-items:center
-}
-.logo{font-size:25px;font-weight:bold;color:#ff4081}
-main{padding:18px;max-width:850px;margin:auto}
-.search{
- width:100%;padding:15px;border:0;
- border-radius:12px;background:#252535;
- color:white;font-size:16px;margin-bottom:20px
-}
-h3{color:#ff4081}
-.song{
- display:flex;align-items:center;gap:13px;
- padding:10px;margin-bottom:8px;
- background:#1c1c2a;border-radius:12px;
- cursor:pointer
-}
-.song img{width:60px;height:60px;border-radius:9px}
-.song-info{flex:1;min-width:0}
-.song-info b{display:block;overflow:hidden;
- white-space:nowrap;text-overflow:ellipsis}
-.song-info small{color:#aaa}
-button{
- background:#ff4081;color:white;border:0;
- padding:10px 15px;border-radius:25px;cursor:pointer
-}
-.player{
- position:fixed;bottom:0;left:0;width:100%;
- background:#20202e;padding:12px 18px;
- box-shadow:0 -5px 20px #0008
-}
-.now{display:flex;align-items:center;gap:12px}
-.now img{width:48px;height:48px;border-radius:8px}
-.now-info{flex:1;min-width:0}
-.now-info b{display:block;overflow:hidden;
- white-space:nowrap;text-overflow:ellipsis}
-.controls{text-align:center;margin-top:10px}
-.controls button{margin:0 8px}
-audio{display:none}
-#message{color:#aaa;text-align:center}
-</style>
-</head>
-<body>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Music player</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.2/css/all.min.css"
+      integrity="sha512-HK5fgLBL+xu6dm/Ii3z4xhlSUyZgTT9tuc/hSrtw6uzJOvgRr2a9jyxxT1ely+B+xFAmJKVSTbpM/CuL7qxO8w=="
+      crossorigin="anonymous"
+    />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+    <title>Music play</title>
+  </head>
+  <body>
+    <div class="player">
+      <!-- Dashboard -->
+      <div class="dashboard">
+        <!-- Header -->
+        <header>
+          <h4>Now playing:</h4>
+          <h2>String 57th & 9th</h2>
+        </header>
 
-<header>
- <div class="logo">♫ SIVA MUSIC</div>
- <span>🎧</span>
-</header>
+        <!-- CD -->
+        <div class="cd">
+          <div
+            class="cd-thumb"
+            style="
+              background-image: url('https://i.ytimg.com/vi/jTLhQf5KJSc/maxresdefault.jpg');
+            "
+          ></div>
+        </div>
 
-<main>
- <h3>Discover Music</h3>
- <input class="search" id="search"
- placeholder="Search songs, artists..."
- onkeydown="if(event.key==='Enter')searchSongs()">
- <button onclick="searchSongs()">Search</button>
+        <!-- Control -->
+        <div class="control">
+          <div class="btn btn-repeat">
+            <i class="fas fa-redo"></i>
+          </div>
+          <div class="btn btn-prev">
+            <i class="fas fa-step-backward"></i>
+          </div>
+          <div class="btn btn-toggle-play">
+            <i class="fas fa-pause icon-pause"></i>
+            <i class="fas fa-play icon-play"></i>
+          </div>
+          <div class="btn btn-next">
+            <i class="fas fa-step-forward"></i>
+          </div>
+          <div class="btn btn-random">
+            <i class="fas fa-random"></i>
+          </div>
+        </div>
 
- <h3>Trending Songs</h3>
- <div id="results"></div>
- <p id="message"></p>
-</main>
+        <input
+          id="progress"
+          class="progress"
+          type="range"
+          value="0"
+          step="1"
+          min="0"
+          max="100"
+        />
 
-<div class="player">
- <div class="now">
-  <img id="cover" src="https://placehold.co/100x100/252535/ffffff?text=Music">
-  <div class="now-info">
-   <b id="songName">Select a song</b>
-   <small id="artist">Siva Music Player</small>
-  </div>
-  <button onclick="toggleFav()">♡</button>
- </div>
- <div class="controls">
-  <button onclick="previousSong()">⏮</button>
-  <button onclick="togglePlay()" id="playBtn">▶</button>
-  <button onclick="nextSong()">⏭</button>
- </div>
- <audio id="audio" controls></audio>
-</div>
+        <audio id="audio" src=""></audio>
+      </div>
 
-<script>
-const API="https://dreamly5.vercel.app/api/saavn";
-let songs=[],current=-1,favorites=[];
+      <!-- Playlist -->
+      <div class="playlist">
+        <div class="song">
+          <div
+            class="thumb"
+            style="
+              background-image: url('https://i.ytimg.com/vi/jTLhQf5KJSc/maxresdefault.jpg');
+            "
+          ></div>
+          <div class="body">
+            <h3 class="title">Music name</h3>
+            <p class="author">Singer</p>
+          </div>
+          <div class="option">
+            <i class="fas fa-ellipsis-h"></i>
+          </div>
+        </div>
+        <div class="song">
+          <div
+            class="thumb"
+            style="
+              background-image: url('https://i.ytimg.com/vi/jTLhQf5KJSc/maxresdefault.jpg');
+            "
+          ></div>
+          <div class="body">
+            <h3 class="title">Music name</h3>
+            <p class="author">Singer</p>
+          </div>
+          <div class="option">
+            <i class="fas fa-ellipsis-h"></i>
+          </div>
+        </div>
+        <div class="song">
+          <div
+            class="thumb"
+            style="
+              background-image: url('https://i.ytimg.com/vi/jTLhQf5KJSc/maxresdefault.jpg');
+            "
+          ></div>
+          <div class="body">
+            <h3 class="title">Music name</h3>
+            <p class="author">Singer</p>
+          </div>
+          <div class="option">
+            <i class="fas fa-ellipsis-h"></i>
+          </div>
+        </div>
+      </div>
+    </div>
 
-async function searchSongs(){
- const q=document.getElementById("search").value.trim();
- if(!q)return;
- document.getElementById("message").textContent="Searching...";
- try{
-  const res=await fetch(API+"?query="+encodeURIComponent(q));
-  const data=await res.json();
-  songs=data.data?.results||data.results||[];
-  render();
-  document.getElementById("message").textContent=
-    songs.length?"":"No songs found";
- }catch(e){
-  document.getElementById("message").textContent=
-    "API connection failed. Check your API endpoint.";
- }
-}
-
-function render(){
- const box=document.getElementById("results");
- box.innerHTML="";
- songs.forEach((s,i)=>{
-  const image=s.image?.find(x=>x.quality==="500x500")?.url
-   ||s.image?.[s.image.length-1]?.url
-   ||s.image?.[0]?.url||"https://placehold.co/100";
-  const artist=s.artists?.primary?.map(a=>a.name).join(", ")
-   ||s.primaryArtists||"Unknown Artist";
-  box.innerHTML+=`
-  <div class="song" onclick="playSong(${i})">
-   <img src="${image}" alt="">
-   <div class="song-info">
-    <b>${s.name||s.title||"Unknown Song"}</b>
-    <small>${artist}</small>
-   </div>
-   <span>▶</span>
-  </div>`;
- });
-}
-
-function playSong(i){
- current=i;
- const s=songs[i];
- const image=s.image?.find(x=>x.quality==="500x500")?.url
-  ||s.image?.[s.image.length-1]?.url
-  ||s.image?.[0]?.url||"";
- const urls=s.downloadUrl||s.download_url||[];
- const audioUrl=urls.find(x=>x.quality==="320kbps")?.url
-  ||urls[urls.length-1]?.url||s.url;
-
- if(!audioUrl){
-  alert("Audio URL not available");
-  return;
- }
- document.getElementById("cover").src=image;
- document.getElementById("songName").textContent=s.name||s.title;
- document.getElementById("artist").textContent=
-  s.artists?.primary?.map(a=>a.name).join(", ")||s.primaryArtists||"";
- const audio=document.getElementById("audio");
- audio.src=audioUrl;
- audio.play();
- document.getElementById("playBtn").textContent="Ⅱ";
-}
-
-function togglePlay(){
- const a=document.getElementById("audio");
- if(!a.src)return;
- if(a.paused){a.play();document.getElementById("playBtn").textContent="Ⅱ";}
- else{a.pause();document.getElementById("playBtn").textContent="▶";}
-}
-function nextSong(){if(current<songs.length-1)playSong(current+1);}
-function previousSong(){if(current>0)playSong(current-1);}
-function toggleFav(){
- if(current<0)return;
- const id=songs[current].id;
- if(favorites.includes(id))favorites=favorites.filter(x=>x!==id);
- else favorites.push(id);
- alert("Favorites updated!");
-}
-document.getElementById("audio").addEventListener("ended",nextSong);
-</script>
-</body>
+    <script src="main.js"></script>
+  </body>
 </html>
