@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11111b">
+<title>Siva Music</title>
+<style>
+:root{--bg:#11111b;--panel:#1c1c2a;--panel2:#252538;--text:#f7f7fb;--muted:#a6a6bb;--accent:#b45cff;--accent2:#6c63ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#292044 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+.app{max-width:1100px;margin:auto;padding:24px 18px 130px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{font-size:26px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--accent)}.tag{color:var(--muted);font-size:13px}
+.search{display:flex;gap:10px;width:min(560px,100%);margin:0 auto 28px}.search input{flex:1;min-width:0;background:var(--panel);border:1px solid #38384c;border-radius:14px;padding:15px;color:white;font-size:16px;outline:none}.search input:focus{border-color:var(--accent)}button{border:0;cursor:pointer;font-weight:700}.search button{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;padding:0 20px;border-radius:14px}
+h2{font-size:21px;margin:0 0 15px}.hint{color:var(--muted);font-size:14px;margin-bottom:16px}.songs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.song{background:var(--panel);border:1px solid #2c2c40;border-radius:17px;padding:12px;transition:.2s;cursor:pointer;min-width:0}.song:hover{transform:translateY(-3px);border-color:#7954a9}.song img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#303044}.songname{font-weight:700;font-size:14px;margin:10px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.empty{color:var(--muted);padding:25px;text-align:center;grid-column:1/-1}
+.player{position:fixed;bottom:0;left:0;right:0;background:rgba(24,24,37,.96);backdrop-filter:blur(16px);border-top:1px solid #343449;padding:12px 18px calc(12px + env(safe-area-inset-bottom));z-index:5}.playerinner{max-width:1100px;margin:auto;display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:18px}.current{display:flex;align-items:center;gap:12px;min-width:0}.current img{width:54px;height:54px;object-fit:cover;border-radius:10px;background:#303044}.current .songname{margin:0 0 4px}.controls{text-align:center}.buttons{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:8px}.buttons button{background:none;color:white;font-size:20px}.buttons .play{background:linear-gradient(135deg,var(--accent),var(--accent2));width:42px;height:42px;border-radius:50%;font-size:18px}.timeline{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}.volume{display:flex;align-items:center;gap:10px;color:var(--muted)}.volume input{max-width:130px}
+@media(max-width:760px){.songs{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding:18px 13px 150px}.top{margin-bottom:18px}.brand{font-size:23px}.tag{display:none}.playerinner{grid-template-columns:1fr 1fr;gap:8px}.current{grid-column:1/-1}.current img{width:45px;height:45px}.controls{grid-column:1/-1;grid-row:2}.volume{display:none}.player{padding:10px 13px calc(10px + env(safe-area-inset-bottom))}.buttons{margin-bottom:5px}.search button{padding:0 15px}}
+@media(min-width:761px) and (max-width:950px){.songs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="brand">♫ Siva <span>Music</span></div><div class="tag">Your music, your mood.</div></header>
+  <form class="search" id="searchForm"><input id="query" placeholder="Search songs, artists, albums..." autocomplete="off" aria-label="Search music"><button type="submit">Search</button></form>
+  <h2 id="heading">Discover Music</h2><div class="hint" id="hint">Search for your favorite songs to get started.</div>
+  <section class="songs" id="songs"><div class="empty">Try searching for a song or artist 🎧</div></section>
+</div>
+<footer class="player">
+ <div class="playerinner">
+  <div class="current"><img id="currentImg" src="https://placehold.co/100x100/252538/ffffff?text=♫" alt="Album cover"><div style="min-width:0"><div class="songname" id="currentTitle">Choose a song</div><div class="artist" id="currentArtist">Siva Music</div></div></div>
+  <div class="controls"><div class="buttons"><button id="prev" title="Previous">⏮</button><button class="play" id="play" title="Play">▶</button><button id="next" title="Next">⏭</button></div><div class="timeline"><span id="elapsed">0:00</span><input id="progress" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div></div>
+  <div class="volume">🔊 <input id="volume" type="range" min="0" max="1" step="0.05" value="0.8"></div>
+ </div>
+</footer>
+<audio id="audio"></audio>
+<script>
+const API="https://dreamly5.vercel.app/api/saavn"; // Your Saavn Vercel API endpoint
+const songsEl=document.getElementById('songs'), audio=document.getElementById('audio');
+let list=[], index=-1;
+const fallback="https://placehold.co/300x300/252538/ffffff?text=Music";
+function text(v){return String(v||'').replace(/<[^>]*>/g,'').trim()}
+function time(s){if(!Number.isFinite(s))return '0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function pick(obj,keys){for(const k of keys){if(obj&&obj[k])return obj[k]}return ''}
+function normalize(item){
+ const d=item.data||item;
+ const imgs=d.image||d.images||[];
+ const image=Array.isArray(imgs)?(imgs.at(-1)?.url||imgs.at(-1)||''):imgs;
+ return {title:text(pick(d,['name','title','song'])),artist:text(pick(d,['primaryArtists','artists','artist','subtitle'])),image:image||fallback,url:pick(d,['downloadUrl','url','media_url','preview'])};
+}
+async function search(q){
+ document.getElementById('heading').textContent='Search Results';
+ document.getElementById('hint').textContent='Searching…';
+ songsEl.innerHTML='<div class="empty">Loading songs…</div>';
+ try{
+  const res=await fetch(API+'?query='+encodeURIComponent(q));
+  if(!res.ok)throw new Error('API response '+res.status);
+  const data=await res.json();
+  // Supports common Saavn API response formats; adjust here if your API uses another schema.
+  const raw=data.data?.results||data.results||data.data||data.songs||[];
+  list=(Array.isArray(raw)?raw:[]).map(normalize).filter(x=>x.title);
+  render();
+ }catch(e){songsEl.innerHTML='<div class="empty">Could not load songs. Check your API URL or response format.<br>'+text(e.message)+'</div>';document.getElementById('hint').textContent='API connection error';}
+}
+function render(){
+ songsEl.innerHTML='';
+ document.getElementById('hint').textContent=list.length?list.length+' songs found. Tap a song to play its preview.':'No songs found. Try another search.';
+ if(!list.length){songsEl.innerHTML='<div class="empty">No results found 🎵</div>';return}
+ list.forEach((s,i)=>{const card=document.createElement('article');card.className='song';card.innerHTML=`<img loading="lazy" src="${s.image}" alt=""><div class="songname"></div><div class="artist"></div>`;card.querySelector('.songname').textContent=s.title;card.querySelector('.artist').textContent=s.artist||'Unknown artist';card.addEventListener('click',()=>playSong(i));songsEl.appendChild(card)});
+}
+function playSong(i){
+ index=i;const s=list[i];if(!s)return;
+ document.getElementById('currentTitle').textContent=s.title;document.getElementById('currentArtist').textContent=s.artist||'Unknown artist';document.getElementById('currentImg').src=s.image||fallback;
+ if(!s.url){alert('Audio URL not available in this API result.');return}
+ audio.src=s.url;audio.play().then(()=>document.getElementById('play').textContent='Ⅱ').catch(()=>{document.getElementById('play').textContent='▶';alert('Playback unavailable. This API may return song metadata without a playable preview URL.')});
+}
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('query').value.trim();if(q)search(q)});
+document.getElementById('play').addEventListener('click',()=>{if(!audio.src&&index<0){if(list.length)playSong(0);return}if(audio.paused)audio.play().then(()=>document.getElementById('play').textContent='Ⅱ');else{audio.pause();document.getElementById('play').textContent='▶'}});
+document.getElementById('prev').addEventListener('click',()=>{if(list.length)playSong((index-1+list.length)%list.length)});
+document.getElementById('next').addEventListener('click',()=>{if(list.length)playSong((index+1)%list.length)});
+audio.addEventListener('timeupdate',()=>{document.getElementById('elapsed').textContent=time(audio.currentTime);document.getElementById('progress').value=audio.duration?audio.currentTime/audio.duration*100:0});
+audio.addEventListener('loadedmetadata',()=>document.getElementById('duration').textContent=time(audio.duration));
+audio.addEventListener('ended',()=>{if(list.length)playSong((index+1)%list.length);else document.getElementById('play').textContent='▶'});
+document.getElementById('progress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/100});
+document.getElementById('volume').addEventListener('input',e=>audio.volume=e.target.value);
+audio.volume=.8;
+</script>
+</body>
+</html>
